@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ducktools.dev/config.schema.json",
+  "title": "Ducktools configuration",
+  "description": "Schema for .ducktools.toml and ducktools.toml. The canonical URL is https://ducktools.dev/config.schema.json. Publishing this file does not by itself deploy that website.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version"],
+  "properties": {
+    "version": {
+      "description": "Configuration schema version. Only 1 is accepted.",
+      "type": "integer",
+      "const": 1
+    },
+    "discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "description": "Must be \"auto\". Override the detected root with --root.",
+          "type": "string",
+          "const": "auto"
+        },
+        "includeNestedRepositories": {
+          "description": "Descend into nested VCS repositories.",
+          "type": "boolean"
+        },
+        "include": {
+          "description": "Relative globs. A file must match one of these when the list is non-empty.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "exclude": {
+          "description": "Relative globs skipped for file selection and tool discovery.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jobs": {
+          "description": "Maximum parallel independent tasks. 0 uses the built-in default.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "missingTools": {
+          "description": "error fails when a selected tool is not installed. warn continues. check stays strict unless --allow-missing is passed.",
+          "type": "string",
+          "enum": ["error", "warn"]
+        },
+        "batchSize": {
+          "description": "Maximum files passed to one tool process. 0 uses the built-in default of 64. A value in the project file overrides the user config.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "lint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "duplicatePolicy": {
+          "type": "string",
+          "enum": ["independent", "prefer-primary"]
+        }
+      }
+    },
+    "format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "conflictPolicy": {
+          "type": "string",
+          "enum": ["error", "prefer-primary"]
+        },
+        "owners": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["glob", "tool"],
+            "properties": {
+              "glob": { "type": "string", "minLength": 1 },
+              "tool": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "eslint",
+          "oxlint",
+          "prettier",
+          "oxfmt",
+          "viteplus",
+          "vp",
+          "svelte-check",
+          "ruff",
+          "black",
+          "yamllint",
+          "dotnet",
+          "luacheck",
+          "stylua",
+          "lualint",
+          "odin",
+          "odinfmt",
+          "gofmt",
+          "govet",
+          "golangci-lint",
+          "pint",
+          "php-cs-fixer",
+          "phpstan",
+          "psalm",
+          "phpcs",
+          "php",
+          "rector",
+          "terraform",
+          "tofu",
+          "tflint",
+          "terragrunt",
+          "kulala-fmt",
+          "trivy",
+          "checkov",
+          "tfsec"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": { "type": "boolean" },
+          "executable": {
+            "description": "Pinned executable path. Absolute, or relative to the repository root.",
+            "type": "string"
+          },
+          "args": {
+            "description": "Extra argv elements for this adapter. Each string is one argument. --tool-arg on the command line replaces this list for the same adapter.",
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}
